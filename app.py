@@ -9,8 +9,8 @@ from urllib.parse import urlparse, parse_qs, urlencode
 
 PLANOS = {
     "400":  {"titulo": "Pack 400+ figurinhas com áudio", "preco": 9.90,  "canal": os.environ.get("CANAL_400","")},
-    "1000": {"titulo": "Pack 1.000+ figurinhas com áudio", "preco": 14.90, "canal": os.environ.get("CANAL_1000","")},
-    "5000": {"titulo": "Pack 5.000 figurinhas com áudio", "preco": 24.90, "canal": os.environ.get("CANAL_5000","")},
+    "15000": {"titulo": "Pack 15.000 figurinhas com áudio", "preco": 17.90, "canal": os.environ.get("CANAL_15000","")},
+    "15000promo": {"titulo": "Pack 15.000 figurinhas com áudio", "preco": 14.90, "canal": os.environ.get("CANAL_15000","")},
 }
 TOKEN = os.environ["MP_ACCESS_TOKEN"]
 BASE = os.environ.get("BASE_URL","http://localhost:8000").rstrip("/")
@@ -99,7 +99,8 @@ class H(BaseHTTPRequestHandler):
             pago = pagamento_aprovado(token)
             if pago:
                 canal = PLANOS[plano]["canal"]
-                self.send_html(f"<h1>Pagamento confirmado!</h1><p>Toque para entrar no seu canal:</p><a href='{canal}'>Entrar no canal do WhatsApp</a><p>Guarde este link de entrega.</p>")
+                titulo = PLANOS[plano]["titulo"]; preco = f"R$ {PLANOS[plano]['preco']:.2f}".replace(".",",")
+                self.send_html(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Acesso liberado</title><style>*{{margin:0;padding:0;box-sizing:border-box}}body{{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0b141a;color:#e9edef;text-align:center}}.wrap{{max-width:520px;margin:0 auto;padding:36px 18px 44px}}h1{{font-size:32px}}.sub{{color:#aebac1;margin:8px 0}}.preco{{font-size:48px;font-weight:800;color:#ffd60a;margin:18px 0}}.card{{background:#12241b;border:1px solid #25d366;border-radius:18px;padding:26px 20px;margin:22px 0}}.card p{{color:#aebac1;margin:10px 0 18px}}.btn{{display:block;background:#25d366;color:#06281a;font-weight:800;font-size:17px;text-decoration:none;padding:16px;border-radius:14px;margin-top:14px;border:0;width:100%;cursor:pointer}}.mini{{color:#8696a0;font-size:13px;margin-top:16px}}</style></head><body><div class="wrap"><h1>Pagamento confirmado!</h1><p class="sub">{{titulo}} para WhatsApp</p><div class="preco">{{preco}}</div><p class="sub">Seu acesso ao canal exclusivo está liberado.</p><div class="card"><h2>Salve seu link de acesso</h2><p>Copie e guarde este link para consultar sua compra novamente.</p><button class="btn" onclick="navigator.clipboard.writeText(location.href);this.textContent='LINK COPIADO'">COPIAR LINK DE ACESSO</button><p class="mini">Não compartilhe este link: ele libera seus acessos.</p></div><a class="btn" href="{{canal}}">ACESSAR FIGURINHAS</a><p class="mini">Guarde o endereço desta página para consultar seu acesso novamente.</p></div></body></html>""")
             else:
                 self.send_html("<h1>Aguardando confirmação do pagamento...</h1><p>Se você já pagou no Pix, atualize esta página em alguns segundos.</p><script>setTimeout(()=>location.reload(),5000)</script>")
         else:
