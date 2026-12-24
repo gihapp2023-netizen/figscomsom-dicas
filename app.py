@@ -86,7 +86,7 @@ def enviar_email_acesso(token, plano):
     if canal2: botoes += f'<p><a href="{canal2}" style="display:inline-block;background:#25d366;color:#06281a;font-weight:bold;padding:14px 28px;border-radius:12px;text-decoration:none">Canal 2</a></p>'
     html = f"""<div style="font-family:Arial,sans-serif;background:#0b141a;color:#e9edef;padding:32px;text-align:center"><p style="color:#25d366;font-weight:bold;letter-spacing:2px">FIGURINHAS COM ÁUDIO</p><p style="color:#aebac1">PAGAMENTO CONFIRMADO</p><h1>Seu acesso está pronto!</h1><p>Olá! Seu pagamento foi confirmado.</p><p>Você comprou <b>{PLANOS[plano]['titulo']}</b>. Toque no botão abaixo para acessar sua coleção no WhatsApp e começar a usar.</p>{botoes}<p style="color:#8696a0;font-size:13px">Guarde este e-mail: ele libera seus acessos.</p></div>"""
     req = urllib.request.Request("https://api.resend.com/emails", method="POST",
-        data=json.dumps({"from":"Figurinhas com Áudio <onboarding@resend.dev>","to":[row[0]],"subject":"Pagamento confirmado: seu acesso às figurinhas","html":html}).encode(),
+        data=json.dumps({"from":"Figurinhas com Áudio <acesso@figscomsom.com.br>","to":[row[0]],"subject":"Pagamento confirmado: seu acesso às figurinhas","html":html}).encode(),
         headers={"Authorization": f"Bearer {chave}", "Content-Type":"application/json"})
     try:
         urllib.request.urlopen(req, timeout=20)
